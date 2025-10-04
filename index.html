@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Analog Clock</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 200vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 4rem 0;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .clock-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            padding: 2rem;
+        }
+
+        .clock-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+        }
+
+        .clock-face {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .clock-center {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #ff5252;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(255, 82, 82, 0.7);
+        }
+
+        .hour-hand, .minute-hand, .second-hand {
+            position: absolute;
+            transform-origin: bottom center;
+            bottom: 50%;
+            left: 50%;
+            border-radius: 10px;
+            transform: translateX(-50%);
+        }
+
+        .hour-hand {
+            width: 8px;
+            height: 100px;
+            background: #ffffff;
+            z-index: 3;
+        }
+
+        .minute-hand {
+            width: 6px;
+            height: 140px;
+            background: #ffffff;
+            z-index: 2;
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 160px;
+            background: #ff5252;
+            z-index: 1;
+        }
+
+        .hour-marker {
+            position: absolute;
+            width: 4px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            left: 50%;
+            top: 20px;
+            transform: translateX(-50%);
+        }
+
+        .hour-text {
+            position: absolute;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 6rem 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0.7;
+        }
+
+        .scroll-down p {
+            margin-bottom: 10px;
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 20px;
+            border-right: 2px solid white;
+            border-bottom: 2px solid white;
+            transform: rotate(45deg);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: rotate(45deg) translate(0, 0);
+            }
+            50% {
+                transform: rotate(45deg) translate(10px, 10px);
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .clock-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hour-hand {
+                height: 70px;
+            }
+            
+            .minute-hand {
+                height: 100px;
+            }
+            
+            .second-hand {
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Animated Analog Clock</h1>
+            <p class="subtitle">A beautifully designed analog clock with smooth GSAP animations and scroll-triggered effects.</p>
+        </header>
+        
+        <div class="scroll-down">
+            <p>Scroll Down</p>
+            <div class="scroll-arrow"></div>
+        </div>
+        
+        <section class="clock-section">
+            <div class="clock-container">
+                <div class="clock-face">
+                    <!-- Hour markers will be added via JavaScript -->
+                    <div class="hour-hand"></div>
+                    <div class="minute-hand"></div>
+                    <div class="second-hand"></div>
+                    <div class="clock-center"></div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">⏰</div>
+                <h3 class="feature-title">Smooth Animation</h3>
+                <p>Powered by GSAP for buttery smooth hand movements and transitions.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎨</div>
+                <h3 class="feature-title">Beautiful Design</h3>
+                <p>Elegant glassmorphism design with gradient backgrounds and subtle shadows.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🖱️</div>
+                <h3 class="feature-title">Scroll Triggered</h3>
+                <p>Animations are triggered as you scroll for an interactive experience.</p>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Created with GSAP &amp; Pure CSS | Animated Analog Clock</p>
+        </footer>
+    </div>
+
+    <script>
+        // Register ScrollTrigger plugin
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // Initialize the clock
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create hour markers
+            const clockFace = document.querySelector('.clock-face');
+            for (let i = 1; i <= 12; i++) {
+                // Create marker line
+                const marker = document.createElement('div');
+                marker.className = 'hour-marker';
+                marker.style.transform = `translateX(-50%) rotate(${i * 30}deg)`;
+                clockFace.appendChild(marker);
+                
+                // Create number text
+                const number = document.createElement('div');
+                number.className = 'hour-text';
+                number.textContent = i;
+                
+                // Position numbers around the clock
+                const angle = (i * 30) * (Math.PI / 180);
+                const radius = 170;
+                const x = Math.sin(angle) * radius;
+                const y = -Math.cos(angle) * radius;
+                
+                number.style.left = `calc(50% + ${x}px)`;
+                number.style.top = `calc(50% + ${y}px)`;
+                number.style.transform = 'translate(-50%, -50%)';
+                
+                clockFace.appendChild(number);
+            }
+            
+            // Get clock hands
+            const hourHand = document.querySelector('.hour-hand');
+            const minuteHand = document.querySelector('.minute-hand');
+            const secondHand = document.querySelector('.second-hand');
+            
+            // Function to update clock time
+            function updateClock() {
+                const now = new Date();
+                const hours = now.getHours() % 12;
+                const minutes = now.getMinutes();
+                const seconds = now.getSeconds();
+                const milliseconds = now.getMilliseconds();
+                
+                // Calculate angles for each hand
+                const secondAngle = (seconds + milliseconds / 1000) * 6; // 360/60 = 6 degrees per second
+                const minuteAngle = (minutes + seconds / 60) * 6; // 360/60 = 6 degrees per minute
+                const hourAngle = (hours + minutes / 60) * 30; // 360/12 = 30 degrees per hour
+                
+                // Apply rotations with GSAP for smooth animation
+                gsap.to(secondHand, {
+                    rotation: secondAngle,
+                    duration: 0.1,
+                    transformOrigin: "bottom center",
+                    ease: "power1.out"
+                });
+                
+                gsap.to(minuteHand, {
+                    rotation: minuteAngle,
+                    duration: 0.3,
+                    transformOrigin: "bottom center",
+                    ease: "power1.out"
+                });
+                
+                gsap.to(hourHand, {
+                    rotation: hourAngle,
+                    duration: 0.5,
+                    transformOrigin: "bottom center",
+                    ease: "power1.out"
+                });
+            }
+            
+            // Initial clock update
+            updateClock();
+            
+            // Update clock every 100ms for smooth second hand movement
+            setInterval(updateClock, 100);
+            
+            // Scroll-triggered animations
+            gsap.from(".clock-container", {
+                scrollTrigger: {
+                    trigger: ".clock-section",
+                    start: "top 80%",
+                    end: "bottom 20%",
+                    toggleActions: "play none none reverse"
+                },
+                scale: 0,
+                rotation: 360,
+                duration: 1.5,
+                ease: "back.out(1.7)"
+            });
+            
+            gsap.from(".feature-card", {
+                scrollTrigger: {
+                    trigger: ".features",
+                    start: "top 80%",
+                    end: "bottom 20%",
+                    toggleActions: "play none none reverse"
+                },
+                y: 100,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.2,
+                ease: "power2.out"
+            });
+            
+            // Header animation on page load
+            gsap.from("header", {
+                duration: 1.5,
+                y: -50,
+                opacity: 0,
+                ease: "power2.out"
+            });
+            
+            // Scroll down indicator animation
+            gsap.to(".scroll-down", {
+                scrollTrigger: {
+                    trigger: ".clock-section",
+                    start: "top 50%",
+                    end: "bottom 50%",
+                    toggleActions: "play reverse play reverse"
+                },
+                opacity: 0,
+                duration: 0.5
+            });
+        });
+    </script>
+</body>
+</html>
